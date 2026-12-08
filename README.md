@@ -1,9 +1,14 @@
+
+
+
 # Conecta Obras
 
 Aplicativo para conectar clientes, profissionais da construção e lojas de materiais,
 com contratação de serviços, pedidos, entregas e atendimento de suporte.
 
 **Tecnologias:** TypeScript, Expo/React Native, NestJS, Prisma e MySQL.
+
+https://github.com/user-attachments/assets/bc40fe60-d0db-4381-bdbc-7c1fa06100ce
 
 ## Atividade acadêmica
 
