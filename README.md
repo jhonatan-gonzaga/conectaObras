@@ -5,6 +5,24 @@ com contratação de serviços, pedidos, entregas e atendimento de suporte.
 
 **Tecnologias:** TypeScript, Expo/React Native, NestJS, Prisma e MySQL.
 
+## Atividade acadêmica
+
+Este projeto foi usado na **Avaliação Parcial III — Artigo** da disciplina de
+Engenharia de Software II, do curso de Engenharia de Software da UFAM/ICET.
+**Professora: Prof.ª Dr.ª Anacília Vieira.**
+
+Para a atividade, o grupo:
+
+- utilizou o MVP Conecta Obras como estudo de caso e documentou sua arquitetura e
+  seus fluxos com diagramas de casos de uso, classes, sequência, atividades,
+  estados, componentes e implantação;
+- identificou problemas de design no fluxo de contratação e aplicou **State** às
+  regras de transição dos contratos e **Facade** à criação de contratos nos aceites
+  de candidaturas e solicitações diretas;
+- comparou as implementações antes e depois das refatorações, verificou os
+  comportamentos com testes e registrou resultados, limites e propostas de
+  continuidade no [artigo em LaTeX](artigo/main.tex).
+
 ## Estrutura
 
 | Pasta | Conteúdo |
