@@ -1,159 +1,87 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% How to use writeLaTeX: 
-%
-% You edit the source code here on the left, and the preview on the
-% right shows you the result within a few seconds.
-%
-% Bookmark this page and share the URL with your co-authors. They can
-% edit at the same time!
-%
-% You can upload figures, bibliographies, custom classes and
-% styles using the files menu.
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 \documentclass[12pt]{article}
-
 \usepackage{sbc-template}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,brazilian]{babel}
+\usepackage{graphicx,url,placeins}
+\usepackage{tikz}
+\usepackage[hidelinks,implicit=false]{hyperref}
 
-\usepackage{graphicx,url,float}
+\setlength{\emergencystretch}{2em}
+\addto\captionsbrazilian{\renewcommand{\refname}{8. Referências}}
 
-%\usepackage[brazil]{babel}   
-\usepackage[utf8]{inputenc}  
-\renewcommand{\figurename}{Figura}
-\renewcommand{\tablename}{Tabela}
+\title{Padrões de projetos aplicados ao\\ sistema Conecta Obras Itacoatiara}
+\hypersetup{pdftitle={Padrões de projetos aplicados ao sistema Conecta Obras Itacoatiara}}
 
-     
-\sloppy
+\author{Heloyse Heloá Serrão Viana\inst{1}, Fran Robson Martins de Souza\inst{1},\\
+  Rodrigo Torres Rodrigues\inst{1}, Jhonatan Gonzaga Galdino\inst{1},\\
+  Oliviê Kalil de Menezes Miranda\inst{1}}
+\address{Curso de Engenharia de Software -- Instituto de Ciências Exatas e Tecnologia\\
+  Universidade Federal do Amazonas (UFAM) -- Itacoatiara, AM, Brasil}
 
-\title{Instructions for Authors of SBC Conferences\\ Papers and Abstracts}
+\begin{document}
+{\setlength{\parskip}{0pt}\maketitle}
 
-\author{Luciana P. Nedel\inst{1}, Rafael H. Bordini\inst{2}, Flávio Rech
-  Wagner\inst{1}, Jomi F. Hübner\inst{3} }
-
-
-\address{Instituto de Informática -- Universidade Federal do Rio Grande do Sul
-  (UFRGS)\\
-  Caixa Postal 15.064 -- 91.501-970 -- Porto Alegre -- RS -- Brazil
-\nextinstitute
-  Department of Computer Science -- University of Durham\\
-  Durham, U.K.
-\nextinstitute
-  Departamento de Sistemas e Computação\\
-  Universidade Regional de Blumenal (FURB) -- Blumenau, SC -- Brazil
-  \email{\{nedel,flavio\}@inf.ufrgs.br, R.Bordini@durham.ac.uk,
-  jomi@inf.furb.br}
-}
-
-\begin{document} 
-
-\maketitle
-
+\begin{otherlanguage}{english}
 \begin{abstract}
-  This meta-paper describes the style to be used in articles and short papers
-  for SBC conferences. For papers in English, you should add just an abstract
-  while for the papers in Portuguese, we also ask for an abstract in
-  Portuguese (``resumo''). In both cases, abstracts should not have more than
-  10 lines and must be in the first page of the paper.
+Conecta Obras connects clients with construction professionals. We compared backend revisions to examine how State and Facade affected two hiring workflows. State unified two sets of contract rules and allowed professionals to request client approval. With Facade, hiring through a job application or a direct request now uses the same operation to create a contract and its first history entry. Both changes increased code size. They show where rules can be changed and operations reused, while their effect on maintenance time remains open.
 \end{abstract}
-     
-\begin{resumo} 
-  Este meta-artigo descreve o estilo a ser usado na confecção de artigos e
-  resumos de artigos para publicação nos anais das conferências organizadas
-  pela SBC. É solicitada a escrita de resumo e abstract apenas para os artigos
-  escritos em português. Artigos em inglês deverão apresentar apenas abstract.
-  Nos dois casos, o autor deve tomar cuidado para que o resumo (e o abstract)
-  não ultrapassem 10 linhas cada, sendo que ambos devem estar na primeira
-  página do artigo.
+\end{otherlanguage}
+
+\begin{resumo}
+Este trabalho investiga a aplicação dos padrões de projeto State e Facade no sistema Conecta Obras, plataforma que conecta clientes, profissionais e lojas da construção civil em Itacoatiara–AM. O objetivo é analisar suas contribuições para a organização das responsabilidades, reutilização de código e manutenibilidade do software. A pesquisa é aplicada, de abordagem qualitativa e exploratória, desenvolvida por meio de estudo de caso e comparação de revisões históricas do código-fonte. A aplicação do State centralizou as regras de transição dos contratos, reduzindo de duas para uma as fontes de decisão e ampliando de seis para sete as combinações permitidas. O Facade reduziu de dois para um os pontos de criação de contratos e registros históricos, favorecendo a reutilização de operações. Embora as refatorações tenham aumentado o volume de código, promoveram melhor distribuição das responsabilidades e redução de duplicações. Testes automatizados, verificação de tipos e compilação forneceram evidências de consistência das implementações. Conclui-se que os padrões contribuíram para reorganizar a estrutura interna do sistema, embora os ganhos efetivos de tempo e esforço de manutenção ainda necessitem de avaliação empírica.
 \end{resumo}
 
+\section{Introdução}\label{sec:intro}
 
-\section{Introdução}
+O Conecta Obras é uma plataforma que aproxima clientes, profissionais e estabelecimentos comerciais do setor da construção civil em Itacoatiara–AM, permitindo a divulgação de serviços, a realização de contratações e o acompanhamento dos trabalhos por meio de contratos. Nesse contexto, o funcionamento do sistema envolve regras de negócio que variam conforme as etapas da contratação e as ações permitidas a cada participante. A implementação dessas regras exige uma organização adequada das responsabilidades entre os componentes do software, especialmente quando decisões sobre transições de estado e operações de criação de contratos estão distribuídas ou duplicadas em diferentes serviços. Essa organização influencia a compreensão, a evolução e a manutenção do código-fonte, motivando a investigação de soluções de design que favoreçam a centralização das regras e a reutilização de operações.
 
-O desenvolvimento de software envolve compreender necessidades, projetar soluções, implementá-las e mantê-las ao longo do tempo. Em sistemas que atendem diferentes perfis de usuários, essas necessidades podem envolver áreas distintas e relacionadas. Como requisitos e condições de uso mudam, o software precisa evoluir sem perder os comportamentos de que seus usuários dependem. A manutenção e a evolução também influenciam a qualidade interna do sistema \cite{alenezi2021}.
+O desenvolvimento de software envolve compreender necessidades, projetar soluções, implementá-las e mantê-las ao longo do tempo. A manutenção se torna mais difícil quando regras semelhantes estão espalhadas por componentes que evoluem separadamente \cite{alenezi2021}. Separar responsabilidades e encapsular decisões recorrentes favorece a reutilização. Padrões de projeto oferecem um vocabulário para fazer essas escolhas e discutir seus custos \cite{gamma1994}.
 
-Manter e ampliar um sistema pode se tornar difícil quando responsabilidades ficam espalhadas, componentes dependem diretamente de muitos outros ou regras semelhantes são implementadas em mais de um lugar. Essas condições aumentam o esforço para localizar uma regra, avaliar o alcance de uma alteração e reutilizar partes do sistema. Estudos sobre evolução de software também analisam a relação entre mudanças e atributos internos como complexidade, acoplamento e coesão \cite{alenezi2021}. A evolução exige cuidado para que novas funcionalidades não introduzam regressões no comportamento existente.
+Este estudo investiga a seguinte questão: como a aplicação de \emph{State} e \emph{Facade} afeta a distribuição de responsabilidades, a duplicação, a complexidade e a testabilidade da contratação no Conecta Obras? O objetivo geral é comparar as implementações antes e depois de cada padrão. Os objetivos específicos são identificar as dependências que dificultavam mudanças, descrever as refatorações, verificar quais comportamentos foram preservados ou alterados e discutir os custos de manter e estender as soluções.
 
-Práticas de projeto como separação de responsabilidades, encapsulamento, coesão e controle do acoplamento ajudam a organizar o código para que mudanças fiquem mais localizadas. Padrões de projeto descrevem soluções reutilizáveis para problemas recorrentes e podem orientar a implementação de funcionalidades semelhantes \cite{alhawari2022}. Seus efeitos sobre dependências e qualidade precisam ser avaliados no contexto do sistema em que são aplicados \cite{hsu2024}.
+A Seção~\ref{sec:teoria} apresenta a fundamentação teórica. As Seções~\ref{sec:padroes} e~\ref{sec:metodo} descrevem os padrões aplicados e o método de avaliação. A Seção~\ref{sec:sistema} situa as mudanças na modelagem do sistema. As Seções~\ref{sec:resultados} e~\ref{sec:conclusao} discutem os resultados e as possibilidades de continuidade.
 
-O Conecta Obras é uma plataforma digital voltada a obras e serviços relacionados. O sistema contempla os perfis de cliente, profissional, lojista, suporte e administração. Clientes buscam soluções, profissionais oferecem serviços e lojistas disponibilizam produtos, enquanto as equipes de suporte e administração atendem usuários e gerenciam a plataforma. Assim, o projeto reúne diferentes necessidades e responsabilidades em uma mesma aplicação. Nesse contexto, a pesquisa investiga a seguinte questão: como a aplicação dos padrões State e Facade no Conecta Obras afeta a organização das responsabilidades, a duplicação, a complexidade e a testabilidade do sistema?
-
-O objetivo geral é analisar os efeitos da aplicação de State e Facade na qualidade interna do Conecta Obras, comparando as implementações inicial e refatorada. Para isso, o trabalho busca caracterizar o sistema e seu projeto inicial; identificar problemas de acoplamento, coesão, duplicação, manutenção e extensão; aplicar os padrões selecionados; verificar, por testes automatizados, os comportamentos preservados e as mudanças deliberadas; comparar qualitativamente as responsabilidades e os fluxos das duas implementações, com apoio de contagens descritivas do código; e discutir os resultados, os custos das soluções e as limitações da avaliação.
-
-
-
-
-\section{Fundamentação Teórica}
+\section{Fundamentação Teórica}\label{sec:teoria}
 
 \subsection{Desenvolvimento de software}
 
-O desenvolvimento de software compreende as atividades pelas quais uma necessidade é transformada em um sistema utilizável. Requisitos, projeto, implementação, verificação, implantação e manutenção são partes desse trabalho, ainda que sua ordem e seu grau de sobreposição variem conforme o processo adotado. O produto não se reduz ao código: inclui decisões sobre comportamento, estrutura e formas de verificar se o sistema atende ao que foi solicitado. Depois da entrega, correções e novas demandas continuam a alterar o software. Por isso, o ciclo de vida abrange tanto a construção inicial quanto sua evolução \cite{hsu2024}.
-
-Um processo de desenvolvimento define como essas atividades são organizadas, acompanhadas e revistas. Em processos tradicionais, costuma-se estabelecer um planejamento mais detalhado antes da implementação e formalizar a passagem entre etapas. Essa organização facilita o registro de decisões e a previsão de entregas quando os requisitos estão relativamente estáveis, mas torna mais custosa a incorporação de mudanças descobertas tardiamente. As abordagens ágeis trabalham com incrementos menores, avaliações frequentes do produto e ajuste das prioridades a partir do retorno obtido. A distinção não significa ausência de planejamento em um caso ou de revisões no outro; diz respeito, sobretudo, ao momento em que se assumem compromissos e à frequência com que eles são reavaliados.
-
-A qualidade deve ser considerada durante todo o ciclo de vida. A verificação funcional examina se o sistema executa as operações esperadas; a qualidade interna diz respeito, entre outros aspectos, à facilidade de compreender, testar e modificar sua implementação. Uma funcionalidade pode estar correta hoje e, ainda assim, exigir alterações extensas para atender a um requisito novo. Estudos sobre evolução e manutenção mostram a utilidade de examinar a estrutura do código juntamente com seu comportamento, pois os efeitos de uma mudança dependem das dependências existentes e da tarefa realizada \cite{prechelt2001,hsu2024}.
+O ciclo de vida do software abrange requisitos, projeto, implementação, verificação, implantação e manutenção. Em processos tradicionais, o planejamento antecipa boa parte das decisões e organiza o trabalho em etapas. Abordagens ágeis distribuem essas atividades em incrementos e usam o retorno de cada entrega para rever prioridades. Em ambos os casos, a qualidade envolve o comportamento entregue e a possibilidade de modificá-lo. Um teste pode confirmar que o cliente consegue cancelar um contrato hoje, mas pouco revela sobre quantos componentes precisarão mudar se as condições de cancelamento forem revistas. A evolução da qualidade interna requer observar também a estrutura do código \cite{alenezi2021}.
 
 \subsection{Projeto e design de software}
 
-O design de software é a definição da estrutura de uma solução antes e durante sua implementação: quais responsabilidades pertencem a cada componente, por quais interfaces eles se comunicam e onde ficam as regras do domínio. Essas escolhas influenciam o alcance de uma alteração. Quando uma regra está distribuída por vários pontos, sua revisão exige localizar todos eles; quando as dependências são explícitas e as responsabilidades estão bem delimitadas, é mais fácil identificar o que precisa mudar \cite{gamma1994}.
-
-Coesão descreve o quanto as responsabilidades de um componente se relacionam entre si. Acoplamento expressa o grau de dependência entre componentes. Alta coesão e acoplamento controlado são objetivos de projeto porque favorecem alterações localizadas, mas não se alcançam apenas pelo aumento do número de classes. Dividir uma operação simples entre muitos objetos pode deslocar a complexidade para as interações. Da mesma forma, concentrar operações sem relação em uma única classe dificulta compreender sua finalidade. Em uma análise empírica, o tamanho das classes mostrou influência maior sobre a propensão a mudanças do que o papel exercido por elas em padrões de projeto \cite{posnett2011}. Esse resultado recomenda cautela ao atribuir efeitos de qualidade a uma única decisão estrutural.
-
-Encapsulamento consiste em manter detalhes e invariantes de um componente sob seu controle, expondo operações pelas quais outros componentes podem utilizá-lo. Abstração permite descrever essas operações por contratos relevantes para o cliente, sem exigir conhecimento de cada implementação concreta. A decomposição divide o problema em partes tratáveis; a separação de responsabilidades orienta essa divisão para que cada parte tenha um motivo identificável para mudar. São princípios relacionados, mas distintos: uma interface abstrata pode esconder detalhes e ainda oferecer operações demais, enquanto uma decomposição em vários módulos pode preservar dependências excessivas entre eles \cite{gamma1994}.
-
-A relação entre design e qualidade, portanto, deve ser examinada por atributo e por contexto. Interfaces e responsabilidades bem definidas podem facilitar substituições e testes isolados; também podem acrescentar camadas de indireção que dificultam rastrear a execução. Uma análise das estruturas de interação entre classes discute riscos para a testabilidade \cite{baudry2003}; outra investiga mudanças nas dependências durante a evolução de exemplos com padrões \cite{hsu2024}. Nenhum desses indicadores, isoladamente, demonstra menor esforço de manutenção em todo sistema.
+O design de software define quais responsabilidades pertencem a cada componente e como eles se comunicam. A \emph{decomposição} divide o problema em partes. A \emph{separação de responsabilidades} orienta essa divisão pelos motivos que podem levar cada parte a mudar. A \emph{coesão} expressa a relação entre as tarefas de um componente, e o \emph{acoplamento}, sua dependência de outros. O \emph{encapsulamento} mantém detalhes sob o controle de quem implementa a operação. A \emph{abstração} permite ao chamador usar essa operação por meio de um contrato \cite{gamma1994}. Por exemplo, um serviço pode solicitar a abertura de um contrato sem conhecer a ordem das escritas no banco. Ao avaliar o efeito dessa separação sobre a qualidade, importam tanto as dependências removidas quanto as novas interações necessárias para compreender e testar o fluxo \cite{baudry2003,hsu2024}. O tamanho das classes também influencia a frequência com que elas sofrem alterações \cite{posnett2011}.
 
 \subsection{Padrões de projeto de software}
 
-Padrões de projeto, ou \emph{design patterns}, descrevem soluções recorrentes para problemas de design em um contexto determinado. Um padrão apresenta uma intenção, os participantes envolvidos e as consequências de organizar suas relações de certa maneira. Ele não é um trecho de código pronto: sua aplicação exige adaptar a estrutura proposta às regras e às restrições do sistema. O catálogo de Gamma e colaboradores reuniu 23 padrões orientados a objetos e consolidou um vocabulário para discutir essas decisões \cite{gamma1994}.
-
-A noção de padrão veio da documentação de soluções recorrentes em arquitetura e foi incorporada ao desenvolvimento de software orientado a objetos. Após a publicação do catálogo, o tema passou a incluir estudos sobre identificação de padrões em código, formas de aplicá-los e seus efeitos na qualidade. Um mapeamento da pesquisa sobre padrões registra essa ampliação e mostra que estudos sobre um mesmo padrão podem chegar a conclusões diferentes quanto aos atributos avaliados \cite{ampatzoglou2013}.
-
-Os problemas tratados pelos padrões são específicos. \emph{State}, por exemplo, organiza comportamentos que variam conforme o estado de um objeto; \emph{Facade} oferece uma interface para operações de um subsistema cujos detalhes os clientes não precisam coordenar diretamente \cite{gamma1994}. Nesses casos, a solução pode reunir regras dispersas ou reduzir o conhecimento exigido do cliente. A reutilização está principalmente na ideia de organização, e não na cópia de uma implementação. Nomear o padrão também facilita explicar por que determinadas responsabilidades foram distribuídas entre componentes.
-
-Esses benefícios têm custos. Novas interfaces, classes e delegações aumentam o trabalho de leitura quando a variação prevista não existe ou a operação já é simples. Em um experimento controlado, soluções com padrões favoreceram parte das tarefas de manutenção, mas alternativas mais simples tiveram melhor resultado em outras \cite{prechelt2001}. Uma revisão da literatura também relata resultados divergentes entre estudos, associados a diferenças de contexto, métricas e implementação \cite{wedyan2020}. Assim, empregar um padrão como boa prática requer identificar o problema que ele resolve, explicitar seus custos e verificar seus efeitos no código concreto.
+A ideia de documentar soluções recorrentes surgiu na arquitetura e foi incorporada ao projeto de software orientado a objetos. O catálogo de Gamma e colaboradores reuniu 23 padrões e descreveu, para cada um, seu problema, participantes e consequências \cite{gamma1994}. A literatura posterior investigou como os padrões aparecem no código e que efeitos produzem em sistemas concretos \cite{ampatzoglou2013,alhawari2022}. Reutiliza-se a organização das responsabilidades, adaptando-a ao domínio. Essa prática pode localizar uma decisão ou oferecer uma interface estável a vários clientes. Também introduz classes e chamadas adicionais. Em tarefas de manutenção, o benefício depende da mudança solicitada \cite{prechelt2001}.
 
 \subsection{Classificação dos padrões de projeto}
 
-O catálogo clássico organiza os padrões pela finalidade principal em três categorias: criacionais, estruturais e comportamentais \cite{gamma1994}. A classificação ajuda a localizar soluções para problemas semelhantes, mas não determina, por si, qual padrão convém a uma implementação.
+Os padrões \emph{criacionais} tratam de como construir objetos. Em \emph{Factory Method}, uma operação especializada decide qual classe instanciar. Os \emph{estruturais} tratam da composição de classes e objetos. \emph{Facade} oferece aos clientes operações de alto nível que coordenam um subsistema. Os \emph{comportamentais} distribuem decisões e interações entre objetos. Em \emph{State}, o contexto delega uma decisão ao objeto que representa o estado atual \cite{gamma1994}. No Conecta Obras, a coordenação do aceite motivou a escolha de \emph{Facade}, e a variação das permissões ao longo de um contrato motivou a de \emph{State}.
 
-Os \emph{padrões criacionais} tratam da criação de objetos. Eles separam, em graus diferentes, o uso de um objeto da escolha de sua classe concreta e da forma de construí-lo. \emph{Factory Method} transfere a decisão de instanciação para uma operação especializada; \emph{Abstract Factory} reúne a criação de objetos relacionados. Essas alternativas são pertinentes quando a criação direta espalharia decisões sobre tipos concretos por vários clientes \cite{gamma1994}.
+\section{Padrões de Projeto Aplicados ao Desenvolvimento de Software}\label{sec:padroes}
 
-Os \emph{padrões estruturais} descrevem como classes e objetos se combinam para formar estruturas maiores. \emph{Composite} permite tratar objetos individuais e composições por uma interface comum; \emph{Decorator} acrescenta responsabilidades por composição. \emph{Facade} pertence a essa categoria porque organiza o acesso a um subsistema por meio de uma interface de mais alto nível. A Facade simplifica o contato dos clientes com o subsistema, mas não elimina a necessidade de distribuir adequadamente as responsabilidades entre seus componentes internos \cite{gamma1994}.
-
-Os \emph{padrões comportamentais} tratam da distribuição de algoritmos, decisões e comunicação entre objetos. \emph{Strategy} encapsula alternativas de algoritmo; \emph{Observer} organiza a comunicação entre um objeto e seus observadores. Em \emph{State}, o contexto delega o comportamento a um objeto que representa seu estado atual, permitindo que operações e transições variem conforme esse estado \cite{gamma1994}. Essa organização pode tornar regras de estado mais localizadas, mas a quantidade de interações e a posição das transições ainda precisam ser consideradas nos testes \cite{baudry2003}.
-
-\section{Padrões de Projeto Aplicados ao Desenvolvimento de Software}
-
-O estudo examina dois problemas do backend do Conecta Obras. O primeiro é o controle do ciclo de vida dos contratos: a autorização e as transições variam conforme o status atual, o perfil de quem executa a ação e a existência de avaliação. O segundo é o aceite de candidaturas e solicitações diretas: ambos precisam criar contrato e histórico, coordenar conversas e registrar notificações. Foram escolhidos \emph{State}, padrão comportamental, para organizar as regras de transição, e \emph{Facade}, padrão estrutural, para oferecer uma entrada única aos fluxos de contratação \cite{gamma1994}.
-
-A escolha considera responsabilidades observáveis no código, e não apenas a presença de classes com nomes correspondentes aos padrões. Em \emph{State}, cada objeto representa um status e decide se uma transição é permitida; uma política seleciona esse objeto. Em \emph{Facade}, os serviços de candidatura e solicitação chamam operações da fachada, que coordena colaboradores e transações. A análise abaixo distingue a refatoração inicial das correções posteriores, pois elas não ocorreram na mesma revisão.
-
-\subsection{Aplicação dos padrões: problema, solução, diagrama e implementação}
-
-\emph{State} e \emph{Facade} são os nomes dos padrões estudados; \emph{antes} e \emph{depois} indicam versões históricas do mesmo fluxo. O código alfanumérico entre parênteses em cada painel, como \texttt{b034e0e}, é o identificador abreviado de um \emph{commit} Git: ele localiza a revisão do projeto usada na comparação, e não é uma instrução do programa. Em cada par, o commit \emph{antes} precede a refatoração e o commit \emph{depois} a introduz. Os trechos apresentam apenas as linhas relevantes, com recuos e quebras ajustados à página; o arquivo e o método de origem são indicados no texto que antecede cada par.
+\subsection{Aplicação dos padrões ao fluxo de contratação}
 
 \subsubsection{State no ciclo de vida dos contratos}
 
-Antes da refatoração, o controlador chamava uma política com mapas de permissões separados para cliente e profissional. Em seguida, o serviço de contratos consultava outro mapa em \texttt{assertStatusTransition}. Uma requisição só avançava se passasse pelas duas verificações. Essa duplicidade dificultava identificar qual conjunto definia a regra efetiva de transição. Os recortes lado a lado são do mesmo método \texttt{ContractsService.updateStatus}; o restante de cada método foi omitido.
+Antes da refatoração, o controlador consultava os mapas de permissões do cliente e do profissional. Em seguida, o serviço consultava outro mapa, que tratava apenas da origem e do destino da transição. Uma requisição precisava passar pelas duas verificações. Os trechos de \texttt{ContractsService.updateStatus} mostram a mudança no ponto de decisão. Os identificadores entre parênteses localizam as revisões Git, e as quebras de linha foram ajustadas para leitura.
 
 \noindent
-\begin{minipage}[t]{0.48\linewidth}
-  \vspace{0pt}\textbf{Antes (\texttt{b034e0e})}\par
-  \footnotesize
+\begin{minipage}[t]{0.44\linewidth}
+  \textbf{Antes (\texttt{b034e0e})}\par\footnotesize
 \begin{verbatim}
 this.assertStatusTransition(
   contract.status, dto.status);
 \end{verbatim}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\linewidth}
-  \vspace{0pt}\textbf{Depois (\texttt{1de9e8f})}\par
-  \footnotesize
+\begin{minipage}[t]{0.54\linewidth}
+  \textbf{Depois (\texttt{1de9e8f})}\par\footnotesize
 \begin{verbatim}
 this.contractStatusPolicy
   .assertCanTransition({
-    currentStatus:
-      contract.status,
+    currentStatus: contract.status,
     targetStatus: dto.status,
     actor,
     hasReview:
@@ -162,120 +90,282 @@ this.contractStatusPolicy
 \end{verbatim}
 \end{minipage}
 
-Na revisão refatorada, \texttt{ContractStatusPolicyService} recebe status atual, destino, ator e presença de avaliação. Ele seleciona, por status, uma implementação da interface \texttt{ContractState} e delega a validação. Há seis classes, uma para cada valor de \texttt{ContractStatus}: \texttt{PENDING\_START}, \texttt{IN\_PROGRESS}, \texttt{WAITING\_CLIENT\_APPROVAL}, \texttt{COMPLETED}, \texttt{REOPENED} e \texttt{CANCELED}. O serviço mantém a persistência e converte a recusa da política em erro HTTP. A implementação atual também utiliza a política quando uma avaliação conclui o contrato. A Figura~\ref{fig:state-contratos} mostra os participantes no ponto em que são discutidos.
+A política consulta o status atual para selecionar um dos seis objetos que implementam \texttt{ContractState}. O objeto selecionado decide se o ator pode alcançar o destino solicitado. O estado de contrato concluído, por exemplo, permite ao cliente reabrir o serviço somente enquanto não houver avaliação. O serviço de contratos continua responsável pela persistência e pela conversão de uma recusa em erro da API (Figura~\ref{fig:state-contratos}).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.88\linewidth]{figuras/fig1 - state contratos.png}
-  \caption{Participantes da aplicação de State aos contratos. Fonte: elaboração própria a partir do código do projeto.}
+  \includegraphics[width=.88\linewidth]{figuras/fig1 - state contratos.png}
+  \caption{Participantes de State na validação das transições de contrato.}
   \label{fig:state-contratos}
 \end{figure}
 
-Na comparação da revisão que introduziu o padrão, os dois conjuntos independentes de regras foram substituídos por um catálogo de objetos de estado. A política passou a permitir que o profissional mova um contrato \texttt{IN\_PROGRESS} para \texttt{WAITING\_CLIENT\_APPROVAL}; portanto, houve uma mudança funcional deliberada, além da reorganização. O código atual verifica novamente o status no momento da escrita e exige ausência de avaliação para reabrir um contrato. Essa proteção foi acrescentada depois da refatoração inicial e não integra as contagens históricas da Tabela~\ref{tab:comparacao-padroes}.
-
 \subsubsection{Facade no aceite de contratações}
 
-Antes da fachada, \texttt{ApplicationsService.accept} e \texttt{DirectRequestsService.accept} criavam contrato e histórico diretamente, além de coordenar conversas e notificações. A criação inicial aparecia nos dois serviços. A duplicação exigia revisar ambos quando a composição do contrato mudasse. Em cada fluxo havia uma transação, mas a coordenação permanecia nos serviços de origem. Os recortes lado a lado são de \texttt{ApplicationsService.accept}; os campos específicos da candidatura foram omitidos do painel \emph{Antes}.
+Antes da fachada, cada serviço de origem abria uma transação e gravava o contrato e seu histórico inicial. O método \texttt{accept} repetia essas escritas em candidaturas e solicitações diretas. Se a abertura do contrato passasse a exigir mais um campo, os dois métodos precisariam de revisão. Os trechos de \texttt{ApplicationsService.accept} comparam os pontos de escrita com a delegação que os substituiu. As reticências indicam campos omitidos.
 
 \noindent
-\begin{minipage}[t]{0.48\linewidth}
-  \vspace{0pt}\textbf{Antes (\texttt{8a00fce})}\par
-  \fontsize{9}{11}\selectfont
+\begin{minipage}[t]{0.50\linewidth}
+  \textbf{Antes (\texttt{8a00fce})}\par\footnotesize
 \begin{verbatim}
 const created = await
   tx.contract.create({
-    data: {
-      // campos da candidatura
-      status:
-        ContractStatus.PENDING_START,
-    },
+    data: { /* ... */ },
   });
 await tx.contractStatusHistory
-  .create({
-    data: {
-      contractId: created.id,
-      toStatus:
-        ContractStatus.PENDING_START,
-    },
-  });
+  .create({ data: {
+    contractId: created.id,
+    /* ... */
+  } });
 \end{verbatim}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.48\linewidth}
-  \vspace{0pt}\textbf{Depois (\texttt{381f612})}\par
-  \footnotesize
+  \textbf{Depois (\texttt{381f612})}\par\footnotesize
 \begin{verbatim}
 return this.contractCreation
   .acceptApplication(userId, id);
 \end{verbatim}
 \end{minipage}
 
-A classe \texttt{ContractCreationService} passou a expor \texttt{acceptApplication} e \texttt{acceptDirectRequest}. Cada operação conserva as validações e ações próprias da origem, mas utiliza o mesmo método privado \texttt{createContract} para gravar contrato e histórico inicial. A candidatura recusa as demais candidaturas pendentes e marca o anúncio como contratado; a solicitação direta associa conversas existentes ao contrato. Conversas e notificações recebem o cliente Prisma da mesma transação. O método compartilhado está no trecho seguinte.
+A fachada oferece uma operação para cada origem. \texttt{acceptApplication} recebe o aceite do cliente que publicou o anúncio. \texttt{acceptDirectRequest} recebe o aceite do profissional destinatário. Ambas reutilizam o método privado \texttt{createContract}, que grava o contrato em \texttt{PENDING\_START} e seu histórico inicial usando o cliente Prisma da transação em curso. Conversas e notificações participam da mesma transação (Figura~\ref{fig:facade-contratacao}).
 
-\begin{samepage}
-\noindent\textbf{\texttt{contract-creation.service.ts}, método \texttt{createContract}.}
-\begin{verbatim}
-private async createContract(
-  tx: Prisma.TransactionClient, data: NewContractData) {
-  const contract = await tx.contract.create({
-    data: { ...data, status: ContractStatus.PENDING_START },
-  });
-  await tx.contractStatusHistory.create({
-    data: { contractId: contract.id,
-      toStatus: ContractStatus.PENDING_START },
-  });
-  return contract;
-}
-\end{verbatim}
-\end{samepage}
-
-A Figura~\ref{fig:facade-contratacao} mostra a posição da fachada entre os dois serviços de origem e os colaboradores utilizados na transação.
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.75\linewidth]{figuras/fig2 - facade contratacao.png}
-  \caption{Fachada dos dois fluxos de contratação. Fonte: elaboração própria a partir do código do projeto.}
+  \includegraphics[width=.74\linewidth]{figuras/fig2 - facade contratacao.png}
+  \caption{Operações da fachada e colaboradores acionados no aceite.}
   \label{fig:facade-contratacao}
 \end{figure}
 
-Na revisão da fachada, as chamadas a \texttt{tx.contract.create} e \texttt{tx.contractStatusHistory.create} nos serviços do recorte passaram de duas para uma cada. O código atual também impede o aceite de candidaturas encerradas e confirma, dentro da transação, que o anúncio ou a solicitação continuam pendentes. Essas validações foram acrescentadas após a extração inicial e são tratadas separadamente na análise. A Tabela~\ref{tab:comparacao-padroes} registra contagens descritivas dos recortes históricos; a variação é calculada como depois menos antes.
+\FloatBarrier
+\section{Metodologia}\label{sec:metodo}
 
-\begin{table}[H]
+Esta pesquisa caracteriza-se como aplicada, de natureza exploratória e abordagem predominantemente qualitativa, com utilização de procedimentos quantitativos para análise comparativa das alterações estruturais no código-fonte. Adota-se o estudo de caso como estratégia metodológica, tendo como objeto de investigação o backend do sistema Conecta Obras, desenvolvido para conectar clientes, profissionais e estabelecimentos comerciais do setor da construção civil no município de Itacoatiara, Amazonas. O objeto da pesquisa é o backend do Conecta Obras, desenvolvido pela equipe e disponível no GitHub\footnote{Repositório do projeto: \url{https://github.com/jhonatan-gonzaga/conectaObras}.}. O aplicativo utiliza TypeScript, React Native e Expo. A API REST utiliza TypeScript, Node.js e NestJS, com acesso ao MySQL via Prisma. A análise compreendeu quatro etapas: (i) seleção das versões; (ii) inspeção do código; (iii) comparação estrutural; (iv) verificação de comportamento.
+
+\textbf{Seleção das versões.} Identificamos, no histórico Git, a revisão imediatamente anterior a cada padrão e a revisão que o introduziu. Para \emph{State}, o par foi \texttt{b034e0e} e \texttt{1de9e8f}. Para \emph{Facade}, foi \texttt{8a00fce} e \texttt{381f612}. Cada par representa um momento distinto do desenvolvimento.
+
+\textbf{Inspeção do código.} Para \emph{State}, confrontamos a autorização por ator com a validação de origem e destino. Contamos cada combinação permitida de origem, ator e destino no endpoint de status. Para \emph{Facade}, buscamos as chamadas que criam contratos e registros de histórico nos serviços de candidaturas, solicitações diretas e criação de contratos. Contamos um ponto por ocorrência de \texttt{tx.contract.create} ou \texttt{tx.contractStatusHistory.create}.
+
+\textbf{Comparação estrutural.} Com \texttt{git show}, \texttt{git grep} e \texttt{wc -l}, levantamos linhas físicas, incluindo comentários e linhas vazias. O recorte de \emph{State} compreende o serviço de contratos, a política de status e os arquivos de estado. O de \emph{Facade} compreende os três serviços de contratação. Arquivos ainda inexistentes contam como zero. Interpretamos as contagens junto com a localização das decisões, a reutilização entre fluxos e o número de componentes que o leitor precisa consultar.
+
+\textbf{Verificação de comportamento.} Na revisão \texttt{e492e53}, executamos \texttt{npm test}, \texttt{npm run typecheck} e \texttt{npm run build} no backend. A suíte usa \texttt{node:test}. Nos fluxos de contratação, os testes simulam o cliente Prisma e verificam permissões, operações delegadas e propagação de falhas. A execução verifica a versão integrada. A comparação histórica se baseia na leitura das revisões indicadas.
+
+\section{Desenvolvimento do Sistema}\label{sec:sistema}
+
+\subsection{Caracterização do sistema}
+
+O Conecta Obras aproxima clientes, profissionais e lojas do setor de construção em Itacoatiara. O cliente pode publicar um anúncio e aceitar uma candidatura ou enviar uma solicitação diretamente ao profissional escolhido. Uma vez aberto o contrato, as partes acompanham o andamento do serviço e conversam pelo aplicativo. Ao final, o cliente pode avaliar o profissional. O lojista mantém um catálogo de materiais, e os perfis de suporte e administração atendem usuários e gerenciam a plataforma.
+
+\subsection{Desenvolvimento inicial}\label{sec:modelagem}
+
+O aplicativo, a API e a persistência formam os três componentes principais (Figura~\ref{fig:sec5-3}). O diagrama de classes da Figura~\ref{fig:classes-dominio} situa a contratação no modelo do sistema. Nele, \texttt{HiringRequest} representa o pedido de serviço e \texttt{ServiceContract}, o contrato. A modelagem funcional incorpora a evolução da primeira versão funcional do sistema. O diagrama de classes da Figura~\ref{fig:classes-iniciais} recupera especificamente a estrutura anterior a \emph{State} para permitir a comparação com a Figura~\ref{fig:state-contratos}.
+
+\begin{figure}[!htbp]
   \centering
-  \caption{Contagens descritivas antes e depois das refatorações}
+  \includegraphics[width=.84\linewidth]{figuras/fig3 - componentes.png}
+  \caption{Componentes do aplicativo, da API e da persistência.}
+  \label{fig:sec5-3}
+  \par\medskip
+  \includegraphics[width=\linewidth]{figuras/diagrama de classes.pdf}
+  \caption{Diagrama de classes do Conecta Obras.}
+  \label{fig:classes-dominio}
+\end{figure}
+
+A solicitação direta admite aceite ou recusa. Sua expiração está prevista na modelagem (Figura~\ref{fig:sec5-4}). No catálogo, o lojista pode ativar, inativar ou arquivar um produto (Figura~\ref{fig:sec5-5}).
+
+O contrato nasce aguardando início e tem regras de transição próprias (Figura~\ref{fig:sec5-6}). O diagrama de casos de uso identifica quem inicia cada operação (Figura~\ref{fig:sec5-7}). O lojista administra seu catálogo, enquanto o cliente e o profissional acompanham os serviços contratados.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{minipage}[t]{.40\linewidth}
+    \centering\vspace{0pt}
+    \includegraphics[width=\linewidth]{figuras/fig4 - estado solicitacao direta.png}
+    \caption{Estados da solicitação direta.}
+    \label{fig:sec5-4}
+    \par\bigskip
+    \includegraphics[width=\linewidth]{figuras/fig5 - estado produto.png}
+    \caption{Estados do produto da loja.}
+    \label{fig:sec5-5}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.58\linewidth}
+    \centering\vspace{0pt}
+    \includegraphics[width=\linewidth]{figuras/fig6 - estado contrato.png}
+    \caption{Estados do contrato e ações dos participantes.}
+    \label{fig:sec5-6}
+    \par\bigskip
+    \includegraphics[width=\linewidth]{figuras/fig7 - casos de uso.png}
+    \caption{Casos de uso de clientes, profissionais, lojistas e suporte.}
+    \label{fig:sec5-7}
+  \end{minipage}
+\end{figure}
+
+\FloatBarrier
+
+O cadastro de produto ilustra a leitura dos diagramas de sequência (Figura~\ref{fig:sec5-8}). Uma única ação do lojista desencadeia consultas à loja e à categoria. A API valida os dados antes de solicitar a gravação e trata o conflito de SKU, o código de identificação do produto. O diagrama de atividade retoma esse fluxo e evidencia as decisões que podem interrompê-lo (Figura~\ref{fig:sec5-14}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.98\linewidth]{figuras/fig8 - sequencia cadastro produto.png}
+  \caption{Sequência de cadastro de um produto da loja.}
+  \label{fig:sec5-8}
+\end{figure}
+
+Na contratação, o aceite e a atualização de status atingem registros diferentes. O profissional destinatário aceita a solicitação, que passa de \texttt{SENT} a \texttt{ACCEPTED}. A API cria um contrato em \texttt{PENDING\_START} e vincula a conversa ao novo registro (Figura~\ref{fig:sec5-9}). Quando o serviço começa, o profissional atualiza o contrato. A API consulta a política antes de gravar a mudança e o histórico (Figura~\ref{fig:sec5-10}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.88\linewidth]{figuras/fig9 - sequencia aceite solicitacao.png}
+  \caption{Sequência de aceite de uma solicitação direta de serviço.}
+  \label{fig:sec5-9}
+  \par\medskip
+  \includegraphics[width=.89\linewidth]{figuras/fig10 - sequencia status contrato.png}
+  \caption{Sequência de atualização do status do contrato.}
+  \label{fig:sec5-10}
+\end{figure}
+
+A Figura~\ref{fig:sec5-11} apresenta a implantação proposta para produção, com acesso HTTPS à API, proxy reverso, banco MySQL e armazenamento de mídias. As Figuras~\ref{fig:sec5-12} e~\ref{fig:sec5-13} retomam as decisões da contratação. Uma transição inválida interrompe a atualização de status, e o aceite exige que a solicitação direta ainda esteja pendente.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.80\linewidth]{figuras/fig11 - implantacao.png}
+  \caption{Diagrama de implantação proposto para o ambiente de produção.}
+  \label{fig:sec5-11}
+  \par\medskip
+  \includegraphics[width=.83\linewidth]{figuras/fig12 - atividade status contrato.png}
+  \caption{Atividade de atualização do status do contrato.}
+  \label{fig:sec5-12}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.69\linewidth]{figuras/fig13 - atividade aceite solicitacao.png}
+  \caption{Atividade de aceite de uma solicitação direta.}
+  \label{fig:sec5-13}
+  \par\medskip
+  \includegraphics[width=.91\linewidth]{figuras/fig14 - atividade cadastro produto.png}
+  \caption{Atividade de cadastro de um produto da loja.}
+  \label{fig:sec5-14}
+\end{figure}
+
+\FloatBarrier
+
+A API constitui um monólito modular (Figura~\ref{fig:sec5-15}). Os módulos NestJS são implantados juntos e organizam funcionalidades como contratos, catálogo e conversas. Dentro do módulo de contratos, o desenho inicial distribuía a decisão sobre uma mudança de status entre a política consultada pelo controlador e uma segunda validação no serviço (Figura~\ref{fig:classes-iniciais}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.80\linewidth]{figuras/fig15 - arquitetura.png}
+  \caption{Arquitetura do Conecta Obras e organização em camadas.}
+  \label{fig:sec5-15}
+  \par\medskip
+  \begin{tikzpicture}[font=\sffamily\small,
+      classe/.style={draw,inner sep=0pt}, ligacao/.style={->,>=stealth}]
+    \node[classe] (controlador) at (0,0)
+      {\begin{tabular}{l}\textbf{ContractsController}\\\hline
+        + updateStatus()\end{tabular}};
+    \node[classe] (politica) at (-3.4,-2)
+      {\begin{tabular}{l}\textbf{ContractStatusPolicyService}\\\hline
+        + assertCanUpdate()\end{tabular}};
+    \node[classe] (servico) at (3.4,-2)
+      {\begin{tabular}{l}\textbf{ContractsService}\\\hline
+        + updateStatus()\\
+        $-$ assertStatusTransition()\end{tabular}};
+    \draw[ligacao] (controlador.west) -| (politica.north);
+    \draw[ligacao] (controlador.east) -| (servico.north);
+  \end{tikzpicture}
+  \caption{Diagrama de classes da atualização de status antes de State (\texttt{b034e0e}). As setas indicam associações do controlador com os serviços injetados.}
+  \label{fig:classes-iniciais}
+\end{figure}
+
+\FloatBarrier
+\subsection{Identificação dos problemas de design}
+
+Nas transições, o \emph{acoplamento} entre controlador, política e serviço aparecia na necessidade de conciliar duas decisões sobre o mesmo pedido. Para dar ao profissional a opção de solicitar aprovação, era preciso identificar qual mapa barrava a ação. Essa distribuição dificultava tanto a \emph{manutenção} das regras existentes quanto a \emph{extensão} das permissões a novos casos.
+
+Nos aceites, a \emph{baixa coesão} se manifestava na mistura das regras de uma candidatura ou solicitação com a montagem do contrato. A \emph{duplicação} era verificável nas duas escritas de abertura, repetidas nos dois serviços. As \emph{dependências excessivas} apareciam no conhecimento exigido de ambos sobre Prisma, histórico, conversas e notificações. O problema atingia especialmente os campos e a ordem das operações compartilhadas.
+
+\subsection{Aplicação dos padrões de projeto}
+
+Com \emph{State}, o controlador encaminha o pedido ao serviço. Depois de verificar a participação do usuário, o serviço identifica o ator e consulta a política. O objeto do estado atual decide se a operação pode prosseguir. A regra que proíbe reabrir um contrato avaliado já existia. Em revisão posterior (\texttt{41517db}), a escrita passou a verificar novamente o status e, na reabertura, a ausência de avaliação, para detectar alterações ocorridas após a leitura.
+
+Com \emph{Facade}, cada serviço de origem delega o aceite à fachada (Figura~\ref{fig:sec5-16}). O aceite de uma candidatura marca o anúncio como contratado e cria uma conversa. A solicitação direta aproveita conversas já vinculadas ao pedido. O método de criação e o registro inicial de histórico atendem às duas origens. Em \texttt{404373f}, a fachada passou a verificar na transação se o anúncio ainda estava aberto ou se a solicitação direta ainda aguardava aceite.
+
+No método \texttt{createContract} (\texttt{381f612}), as duas escritas usam a mesma transação. O campo \texttt{contractId} vincula a primeira entrada do histórico ao novo contrato.
+{\footnotesize
+\begin{verbatim}
+const contract = await tx.contract.create({
+  data: { ...data, status: ContractStatus.PENDING_START },
+});
+await tx.contractStatusHistory.create({
+  data: { contractId: contract.id,
+          toStatus: ContractStatus.PENDING_START },
+});
+return contract;
+\end{verbatim}
+}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.75\linewidth]{figuras/fig16 - delegacao facade.png}
+  \caption{Delegação dos dois serviços de origem à fachada de contratação.}
+  \label{fig:sec5-16}
+\end{figure}
+
+\subsection{Comparação entre as implementações}
+
+A Tabela~\ref{tab:comparacao-padroes} quantifica a mudança estrutural, e a Tabela~\ref{tab:comparacao-qualitativa} descreve seu efeito em tarefas concretas. Nos dois aceites, cada ponto de escrita é um local no código. Cada execução bem-sucedida continua a criar um contrato e seu primeiro registro de histórico.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Contagens nos recortes históricos descritos na Seção~\ref{sec:metodo}.}
   \label{tab:comparacao-padroes}
   \small
-  \begin{tabular}{@{}lrrr@{}}
+  \begin{tabular}{@{}llrr@{}}
     \hline
-    Indicador & Antes & Depois & $\Delta$ \\
+    \textbf{Padrão} & \textbf{Indicador} & \textbf{Antes} & \textbf{Depois} \\
     \hline
-    \multicolumn{4}{@{}l}{\textbf{State}} \\
-    Fontes de regras de transição & 2 & 1 & $-1$ \\
-    Transições permitidas (API de status) & 6 & 7 & $+1$ \\
-    Linhas físicas (arquivos analisados) & 327 & 438 & $+111$ \\
-    \hline
-    \multicolumn{4}{@{}l}{\textbf{Facade}} \\
-    Pontos de criação do contrato & 2 & 1 & $-1$ \\
-    Pontos de criação do histórico inicial & 2 & 1 & $-1$ \\
-    Linhas físicas (três serviços analisados) & 447 & 487 & $+40$ \\
+    State & Fontes de regras de transição & 2 & 1 \\
+          & Combinações permitidas de origem, ator e destino & 6 & 7 \\
+          & Linhas físicas no recorte & 327 & 438 \\
+    Facade & Pontos de criação do contrato & 2 & 1 \\
+           & Pontos de criação do histórico inicial & 2 & 1 \\
+           & Linhas físicas nos serviços analisados & 447 & 487 \\
     \hline
   \end{tabular}
 \end{table}
 
-As contagens de linhas aumentaram nos dois casos: 111 linhas em \emph{State} e 40 em \emph{Facade}. Classes, métodos e delegações adicionais têm custo de leitura. As contagens de pontos de escrita indicam menor repetição nos aceites, mas não medem diretamente esforço de manutenção. Também não permitem concluir que a complexidade total ou o desempenho melhoraram.
+\begin{table}[!htbp]
+  \centering
+  \caption{Como as refatorações alteraram três tarefas de manutenção.}
+  \label{tab:comparacao-qualitativa}
+  \small
+  \begin{tabular}{@{}p{.23\linewidth}p{.32\linewidth}p{.37\linewidth}@{}}
+    \hline
+    \textbf{Tarefa} & \textbf{Antes} & \textbf{Depois} \\
+    \hline
+    Rever uma permissão & Conciliar mapas por ator e por par de estados. &
+    Rever as saídas do objeto que representa o estado de origem. \\
+    Mudar o histórico inicial & Alterar as escritas nos dois métodos de aceite. &
+    Alterar o método de criação usado pelas duas operações da fachada. \\
+    Rastrear um aceite & Ler o método que coordena a transação no serviço de origem. &
+    Seguir a chamada do serviço de origem à fachada e ao método compartilhado. \\
+    \hline
+  \end{tabular}
+\end{table}
 
-\section{Metodologia}
+\FloatBarrier
+\section{Resultados e Discussão}\label{sec:resultados}
 
-Esta é uma pesquisa \textbf{aplicada}, de \textbf{abordagem qualitativa}, conduzida como \textbf{estudo de caso exploratório} do backend do Conecta Obras. A análise interpreta a distribuição de responsabilidades, as dependências entre componentes, os caminhos de execução e os custos introduzidos pelos padrões nas revisões do código. As contagens estáticas da Tabela~\ref{tab:comparacao-padroes} são registros descritivos auxiliares, usados para localizar mudanças e explicitar o custo em linhas; não constituem uma avaliação estatística da qualidade. Os testes automatizados verificam comportamentos do código atual. Não houve grupo de controle, participantes observados ou experimento de tempo de manutenção.
+\textbf{Manutenibilidade e comportamento.} Com \emph{State}, para descobrir quem pode reabrir um contrato concluído, basta examinar o estado correspondente. Para compreender o ciclo completo, é preciso percorrer seis classes. Das seis combinações permitidas pela API antes da mudança, todas permanecem válidas. A sétima permite ao profissional passar de execução para espera de aprovação. A confirmação continua a cargo do cliente. A refatoração, portanto, incorporou uma alteração funcional identificável. Em revisão posterior (\texttt{0f0e8f2}), a conclusão por envio de avaliação também passou a consultar a política.
 
-O ambiente de desenvolvimento compreende TypeScript e Node.js no backend, com NestJS para a API REST, Prisma para persistência e MySQL como banco configurado no esquema. O sistema também possui aplicativo Expo/React Native em TypeScript; ele fornece o contexto de uso, mas não é a unidade de análise dos padrões. Para verificação, o backend utiliza \texttt{node:test}, compilação TypeScript e o build do NestJS.
+\textbf{Reutilização e extensibilidade.} A fachada eliminou a segunda implementação da criação de contrato e histórico. Uma nova modalidade de contratação poderia reutilizar essa operação se partisse do mesmo estado inicial e exigisse os mesmos registros. Ainda seria preciso definir quem pode aceitar e quais conversas ou notificações criar. No ciclo de vida do contrato, acrescentar uma saída a um estado existente exige rever sua classe e os testes correspondentes. Introduzir um estado novo exige também registrá-lo na política.
 
-A unidade de análise de \emph{State} é a validação das transições dos contratos. A versão anterior é o commit \texttt{b034e0e}; a refatorada é \texttt{1de9e8f}. Foram contadas as linhas físicas de \texttt{contract-status-policy.service.ts}, \texttt{contracts.service.ts} e dos arquivos de estados, incluindo linhas vazias e comentários. A quantidade de transições permitidas considera as combinações de origem, ator e destino que passam pelas duas verificações anteriores ou pela política nova no endpoint de atualização de status. As seis combinações anteriores permanecem; uma foi acrescentada para o profissional. A validação da conclusão por avaliação foi integrada posteriormente, no commit \texttt{0f0e8f2}.
+\textbf{Complexidade e testabilidade.} Os recortes cresceram 111 linhas em \emph{State} e 40 em \emph{Facade}. O ganho observado consiste em localizar cada decisão e compartilhar as escritas. O custo aparece nas chamadas adicionais para acompanhar um aceite ou reconstruir o ciclo completo. As contagens de linhas mostram o custo em tamanho. Uma comparação do esforço de manutenção exigiria observar tarefas de mudança \cite{prechelt2001}. A complexidade ciclomática ficou fora do escopo. A separação permite exercitar a política por ator, origem e destino sem persistência, e testar a coordenação de um aceite com colaboradores simulados.
 
-Para \emph{Facade}, a versão anterior é \texttt{8a00fce}, e a refatorada é \texttt{381f612}. O recorte de linhas contém \texttt{applications.service.ts}, \texttt{direct-requests.service.ts} e \texttt{contract-creation.service.ts}; arquivos ainda inexistentes na versão anterior contam como zero. Os pontos de criação são as ocorrências de \texttt{tx.contract.create} e \texttt{tx.contractStatusHistory.create} nesses três serviços. As contagens podem ser conferidas por \texttt{git show}, \texttt{git grep} e \texttt{wc -l} nas revisões indicadas. Os recortes dos dois padrões são distintos, de modo que seus totais de linhas não são somados.
+\textbf{Alcance da verificação.} Dos 323 testes da suíte do backend, 318 passaram e cinco foram ignorados. A checagem de tipos e a compilação também concluíram com sucesso. Os testes dos fluxos estudados verificam o uso do cliente transacional, a propagação de falhas e a rejeição de uma escrita baseada em leitura desatualizada. A concorrência e o desfazimento efetivo de escritas em MySQL permanecem em aberto nesses fluxos. O estudo contempla um sistema e dois padrões. A diversidade de resultados na literatura reforça a importância de avaliar cada tarefa de mudança em seu contexto \cite{wedyan2020}.
 
-Os critérios de interpretação são: a localização das regras de transição; a distribuição de responsabilidades e dependências; a reutilização da criação de contrato e histórico; as mudanças de comportamento observadas; e os custos de leitura das novas classes e delegações. A complexidade de compreensão é examinada pela localização das decisões e pelas novas indireções, sem atribuir uma medida de complexidade ciclomática. As contagens da Tabela~\ref{tab:comparacao-padroes} documentam esses recortes, sem representar uma nota de qualidade. No estado atual da branch, os testes cobrem as combinações de status e ator da política, aceites de ambas as origens, uso do cliente transacional, erros de persistência e leituras desatualizadas. Foram executados \texttt{npm test}, \texttt{npm run typecheck} e \texttt{npm run build} no backend: 318 testes passaram, cinco foram ignorados e não houve falhas. Esses resultados verificam o código atual; não constituem uma comparação estatística entre as versões.
+\section{Conclusão}\label{sec:conclusao}
 
-A interpretação se limita ao repositório e às revisões especificadas. As simulações de Prisma verificam chamadas e propagação de falhas, mas não substituem um teste de concorrência e rollback em MySQL real. O estudo descreve a reorganização dos fluxos e seus custos observáveis no código; não demonstra redução de esforço humano, ganho de desempenho nem efeito causal generalizável a outros sistemas.
+No Conecta Obras, \emph{State} mudou o local em que se decide uma transição, e \emph{Facade} mudou quem coordena a abertura de um contrato. A comparação entre revisões mostrou quais regras foram preservadas, qual permissão foi acrescentada e quais escritas passaram a ser reutilizadas. A contribuição do estudo é ligar essas mudanças a tarefas de manutenção e aos testes que as verificam. O custo observado foi o aumento do volume de código e do número de chamadas a seguir em uma leitura completa.
+
+Como trabalhos futuros, propomos testar dois aceites simultâneos da mesma solicitação em MySQL e provocar uma falha entre as gravações do contrato e do histórico para verificar o estado final dos registros. Outra possibilidade é acompanhar uma alteração real de permissão nas duas versões e registrar o tempo gasto, os arquivos modificados e os testes necessários. Isso permitiria avaliar em que medida a localização das responsabilidades reduz o esforço de manutenção.
 
 \bibliographystyle{sbc}
 \bibliography{referencias}
